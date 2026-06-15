@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apontamento Produção</title>
+  <style>
+    body { font-family: Arial; margin: 0; padding: 20px; background: #f0f0f0; }
+   .tela { display: none; }
+   .ativa { display: block; }
+   .botao-grande {
+      width: 100%; height: 120px; margin: 10px 0; font-size: 24px;
+      background: #007bff; color: white; border: none; border-radius: 10px; cursor: pointer;
+    }
+    input, select { 
+      width: 100%; height: 60px; font-size: 18px; margin: 8px 0; 
+      padding: 10px; box-sizing: border-box; border: 2px solid #ccc; border-radius: 8px;
+    }
+   .btn-enviar { background: #28a745; }
+   .btn-voltar { background: #6c757d; height: 60px; font-size: 18px; }
+    h1 { text-align: center; color: #333; }
+    label { font-weight: bold; margin-top: 15px; display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- TELA 1: TURNO -->
+  <div id="tela1" class="tela ativa">
+    <h1>Selecione o Turno</h1>
+    <button class="botao-grande" onclick="setTurno('Turno 1')">Turno 1<br>06:00 - 14:00</button>
+    <button class="botao-grande" onclick="setTurno('Turno 2')">Turno 2<br>14:00 - 22:00</button>
+  </div>
+
+  <!-- TELA 2: DADOS -->
+  <div id="tela2" class="tela">
+    <h1>Apontar Produção</h1>
+    <label>Operador</label>
+    <input id="operador" placeholder="Seu nome ou matrícula">
+    
+    <label>Máquina</label>
+    <select id="maquina">
+      <option value="">Selecione a Máquina</option>
+      <option>KM650</option>
+      <option>KM1150</option>
+      <option>IMC2700</option>
+      <option>ENG3200</option>
+      <option>ENG1300</option>
+    </select>
+    
+    <label>Nº da OP</label>
+    <input id="op" placeholder="Ex: 12345">
+    
+    <label>Qtd Peças Boas</label>
+    <input id="qtdBoa" type="number" placeholder="0">
+    
+    <label>Qtd Refugo</label>
+    <input id="qtdRefugo" type="number" placeholder="0" value="0">
+    
+    <label>Motivo do Refugo</label>
+    <select id="motivoRefugo">
+      <option value="N/A">Sem refugo</option>
+      <option>Rebarba</option>
+      <option>Queima</option>
+      <option>Falha de Injeção</option>
+      <option>Dimensional</option>
+      <option>Mancha</option>
+    </select>
+    
+    <label>Observação</label>
+    <input id="obs" placeholder="Opcional">
+    
+    <button class="botao-grande btn-enviar" onclick="enviar()">ENVIAR APONTAMENTO</button>
+    <button class="botao-grande btn-voltar" onclick="mostrarTela('tela1')">Voltar</button>
+  </div>
+
+<script>
+  const URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbyhdE9IdVQhJv9MZuFmGrRoQsh2QrE9Jg7VgMHRrFZ92LJR7mGS7oVdt1ABVcaeyUP3/exec';
+  let dados = {};
+
+  function mostrarTela(id) {
+    document.querySelectorAll('.tela').forEach(t => t.classList.remove('ativa'));
+    document.getElementById(id).classList.add('ativa');
+  }
+
+  function setTurno(turno) {
+    dados.turno = turno;
+    mostrarTela('tela2');
+  }
+
+  function enviar() {
+    dados.operador = document.getElementById('operador').value;
+    dados.maquina = document.getElementById('maquina').value;
+    dados.op = document.getElementById('op').value;
+    dados.qtdBoa = document.getElementById('qtdBoa').value;
+    dados.qtdRefugo = document.getElementById('qtdRefugo').value;
+    dados.motivoRefugo = document.getElementById('motivoRefugo').value;
+    dados.obs = document.getElementById('obs').value;
+
+    if(!dados.operador ||!dados.maquina ||!dados.op ||!dados.qtdBoa) {
+      alert('Preenche Operador, Máquina, OP e Qtd Boa!');
+      return;
+    }
+
+    // Desabilita botão pra não enviar 2x
+    document.querySelector('.btn-enviar').disabled = true;
+    document.querySelector('.btn-enviar').innerText = 'ENVIANDO...';
+
+    fetch(URL_SCRIPT, {
+      method: 'POST',
+      body: JSON.stringify(dados)
+    })
+    .then(r => {
+      alert('Apontamento enviado com sucesso!');
+      // Limpa campos
+      document.querySelectorAll('input').forEach(i => i.value = '');
+      document.getElementById('qtdRefugo').value = '0';
+      document.getElementById('motivoRefugo').value = 'N/A';
+      document.getElementById('maquina').value = '';
+      mostrarTela('tela1');
+    })
+    .catch(e => {
+      alert('Erro ao enviar. Verifica a internet.');
+    })
+    .finally(() => {
+      document.querySelector('.btn-enviar').disabled = false;
+      document.querySelector('.btn-enviar').innerText = 'ENVIAR APONTAMENTO';
+    });
+  }
+</script>
+</body>
+</html>
